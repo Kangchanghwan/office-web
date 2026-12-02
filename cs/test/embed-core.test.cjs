@@ -37,3 +37,16 @@ test('메서드 분기', async () => {
   assert.equal(C.dispatch(host, { cbEdit: 1, id: '8', method: 'toString' }).then ? 1 : 0, 1);
   assert.equal((await C.dispatch(host, { cbEdit: 1, id: '9', method: 'toString' })).error.code, 'UNKNOWN_METHOD');
 });
+
+test('?lang= 정리', () => {
+  const L = ['ar','cs','de','en','es','fr','hu','id','ja','ko','nl','pl','pt','pt-pt','ro','ru','sr','sr-cyrl','sv','tr','uk','vi','zh','zh-tw'];
+  const n = (v) => C.normalizeEditorLang(v, L);
+  for (const [i, o] of [['ko','ko'],['KO','ko'],['ko-KR','ko'],['en-US','en'],['ja','ja'],['zh','zh'],['zh-CN','zh'],['zh-Hans','zh'],
+    ['zh-TW','zh-tw'],['zh-HK','zh-tw'],['zh-Hant','zh-tw'],['zh_tw','zh-tw'],['pt','pt'],['pt-BR','pt'],['pt-PT','pt-pt'],
+    ['sr-Cyrl','sr-cyrl'],['sr','sr'],['de','de'],['vi','vi'],['uk','uk'],['ar','ar'],['cs','cs'],['hu','hu'],['id','id'],
+    ['nl','nl'],['pl','pl'],['ro','ro'],['ru','ru'],['sv','sv'],['tr','tr'],['es','es'],['fr','fr'],[' ko ','ko']])
+    assert.equal(n(i), o, i);
+  for (const bad of ['fa','xx','', undefined, null, 5, 'x'.repeat(40), '../etc', 'fa-IR'])
+    assert.equal(n(bad), null, String(bad));
+  assert.equal(C.normalizeEditorLang('ko', undefined), null);
+});

@@ -22,3 +22,4 @@
 vendor(web-apps, sdkjs, fonts)는 저장소에 있는 9.4 판을 쓰지 않고 `cs/build/build.sh` 가 매번 새로 만든다.
 
 빌드 때 vendor 에 거는 패치(`cs/build/build.sh`): api.js 버전 경로, 편집기 4종 시작 HTML 에 offline-shim 로드, common/main/lib 의 빠진 RequireJS 의존성(Window/BaseView) 보충, sdkjs 공백·구문 줄이기.
+| `web/app.js`, `web/cs-embed-core.js` | `?lang=` 로 편집기 화면 언어 지정(없으면 브라우저 언어). 값 정리는 `normalizeEditorLang`(단위 시험 있음), BUILD_VERSION 10.0.0-cs3-lang | Clipboard Share 의 사이트 언어를 편집기에 반영 |

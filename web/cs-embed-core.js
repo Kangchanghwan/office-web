@@ -66,9 +66,27 @@
             });
     }
 
+    // [cs] ?lang= 값을 편집기 언어 코드로 정리한다. locales 에 없으면 null (호출한 쪽이 브라우저 언어로 넘어감).
+    // zh-cn/zh-hans -> zh, zh-tw/zh-hk/zh-mo/zh-hant -> zh-tw, pt-br -> pt, pt-pt 는 그대로, 나머지는 앞 부분만.
+    function normalizeEditorLang(raw, locales) {
+        if (typeof raw !== 'string') return null;
+        var v = raw.trim().toLowerCase().replace(/_/g, '-');
+        if (!v || v.length > 16) return null;
+        var parts = v.split('-');
+        var out;
+        if (parts[0] === 'zh') {
+            out = (v === 'zh' || v === 'zh-cn' || v === 'zh-sg' || v === 'zh-hans' || v.indexOf('zh-hans-') === 0) ? 'zh'
+                : (/^zh-(tw|hk|mo|hant)(-|$)/.test(v) ? 'zh-tw' : 'zh');
+        } else if (v === 'pt-br') out = 'pt';
+        else if (v === 'pt-pt') out = 'pt-pt';
+        else if (v === 'sr-cyrl' || v.indexOf('sr-cyrl-') === 0) out = 'sr-cyrl';
+        else out = parts[0];
+        return Array.isArray(locales) && locales.indexOf(out) >= 0 ? out : null;
+    }
+
     var api = {
         isAllowedOrigin: isAllowedOrigin, extOf: extOf, isAccepted: isAccepted, ACCEPTS: ACCEPTS,
-        exportExt: exportExt, resolveExport: resolveExport, dispatch: dispatch, MIME: MIME
+        exportExt: exportExt, resolveExport: resolveExport, dispatch: dispatch, MIME: MIME, normalizeEditorLang: normalizeEditorLang
     };
     if (typeof module !== 'undefined' && module.exports) module.exports = api;
     root.CbEmbedCore = api;

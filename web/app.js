@@ -16,7 +16,7 @@
 
     // Bump on every deploy: keys the Cache API entry for x2t.wasm, so users
     // re-download the converter exactly once per release.
-    var BUILD_VERSION = '10.0.0-cs2-embed';
+    var BUILD_VERSION = '10.0.0-cs3-lang';
     window.__OO_BUILD_VERSION = BUILD_VERSION;
 
     // ---------- Service Worker cache version guard ----------
@@ -84,6 +84,11 @@
         'si', 'sk', 'sl', 'sq', 'sr-cyrl', 'sr', 'sv', 'tr', 'uk', 'ur', 'vi',
         'zh', 'zh-tw'];
     function detectEditorLang() {
+        // [cs] ?lang= (Clipboard Share 가 사이트 언어를 넘김). 없거나 모르는 값이면 아래 브라우저 언어로.
+        if (PARAMS.lang && window.CbEmbedCore && window.CbEmbedCore.normalizeEditorLang) {
+            var fromUrl = window.CbEmbedCore.normalizeEditorLang(PARAMS.lang, LOCALES);
+            if (fromUrl) return fromUrl;
+        }
         var nav = (navigator.language || 'en').toLowerCase();
         if (nav.indexOf('zh') === 0) {
             return (nav.indexOf('tw') >= 0 || nav.indexOf('hk') >= 0 ||

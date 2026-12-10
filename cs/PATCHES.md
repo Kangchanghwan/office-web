@@ -25,3 +25,4 @@ vendor(web-apps, sdkjs, fonts)는 저장소에 있는 9.4 판을 쓰지 않고 `
 | `web/index.html` | `<meta name="robots" content="noindex">`, cs-direct-notice.js 로드 | 검색 결과 제외, 직접 접속 안내 |
 | `web/cs-direct-notice.js` (새 파일), `cs/test/direct-notice.test.cjs` | 최상위 창·embed 아님일 때만 「Clipboard Share로 돌아가기」 한 줄(28px), 닫기 기억 | 주소창 직접 접속자 안내 |
 | `cs/build/_headers` | `/*` 규칙에 `X-Robots-Tag: noindex` | 검색 결과 제외 (robots.txt 로는 막지 않음) |
+| `scripts/patch-allfonts.py`, `cs/build/build.sh`, `cs/test/allfonts-patch.test.cjs` | 빌드 때 AllFonts.js 의 Calibri(·Andale Mono·Comic Sans MS) 항목에 같은 보통체 파일을 쓰는 Carlito 등의 굵게·기울임 파일을 연결 | ranuts AllFonts.js 의 별칭 항목은 보통체만 있어서, 굵은 Calibri 제목(스타일 갤러리 포함)이 sdkjs 글자 모양 잡기(textshaper.js 가 글꼴 파일 안 이름 'Carlito' + 굵게로 다시 찾음)에서 안 불러온 Carlito Bold 로 그려져 깨져 보임 |

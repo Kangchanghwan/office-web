@@ -78,6 +78,7 @@ git init -q "$WORK/fonts-src"
   && git fetch -q --depth 1 --filter=blob:none origin "$FONTS_COMMIT" && git checkout -q FETCH_HEAD)
 cp -R "$WORK/fonts-src/public/fonts" "$OUT/vendor/fonts"
 cp "$WORK/fonts-src/public/sdkjs/common/AllFonts.js" "$OUT/vendor/sdkjs/common/AllFonts.js"
+python3 "$ROOT/scripts/patch-allfonts.py" "$OUT/vendor/sdkjs/common/AllFonts.js"   # Calibri 등 별칭 글꼴에 굵게·기울임 파일 연결 (제목 글자 깨짐 방지)
 cp "$WORK/fonts-src/public/sdkjs/common/Images/"fonts_thumbnail* "$OUT/vendor/sdkjs/common/Images/"
 mkdir -p "$OUT/licenses"
 cp "$WORK/fonts-src/docs/font-licenses.md" "$OUT/licenses/font-licenses.md"

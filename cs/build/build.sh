@@ -79,6 +79,7 @@ git init -q "$WORK/fonts-src"
 cp -R "$WORK/fonts-src/public/fonts" "$OUT/vendor/fonts"
 cp "$WORK/fonts-src/public/sdkjs/common/AllFonts.js" "$OUT/vendor/sdkjs/common/AllFonts.js"
 python3 "$ROOT/scripts/patch-allfonts.py" "$OUT/vendor/sdkjs/common/AllFonts.js"   # Calibri 등 별칭 글꼴에 굵게·기울임 파일 연결 (제목 글자 깨짐 방지)
+python3 "$ROOT/scripts/patch-pdf-korean.py" "$OUT/vendor/sdkjs/common/AllFonts.js" "$OUT/vendor/sdkjs/pdf/src/engine/drawingfile.wasm"   # 글꼴 없는 한글 PDF: HY 글꼴 → 나눔, KSC 공백 CID 8094
 cp "$WORK/fonts-src/public/sdkjs/common/Images/"fonts_thumbnail* "$OUT/vendor/sdkjs/common/Images/"
 mkdir -p "$OUT/licenses"
 cp "$WORK/fonts-src/docs/font-licenses.md" "$OUT/licenses/font-licenses.md"

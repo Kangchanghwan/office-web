@@ -24,3 +24,5 @@ vendor(web-apps, sdkjs, fonts)는 저장소에 있는 9.4 판을 쓰지 않고 `
 빌드 때 vendor 에 거는 패치(`cs/build/build.sh`): api.js 버전 경로, 편집기 4종 시작 HTML 에 offline-shim 로드, common/main/lib 의 빠진 RequireJS 의존성(Window/BaseView) 보충, sdkjs 공백·구문 줄이기.
 | `web/app.js`, `web/cs-embed-core.js` | `?lang=` 로 편집기 화면 언어 지정(없으면 브라우저 언어). 값 정리는 `normalizeEditorLang`(단위 시험 있음), BUILD_VERSION 10.0.0-cs3-lang | Clipboard Share 의 사이트 언어를 편집기에 반영 |
 | `scripts/patch-allfonts.py`, `cs/build/build.sh`, `cs/test/allfonts-patch.test.cjs` | 빌드 때 AllFonts.js 의 Calibri(·Andale Mono·Comic Sans MS) 항목에 같은 보통체 파일을 쓰는 Carlito 등의 굵게·기울임 파일을 연결 | ranuts AllFonts.js 의 별칭 항목은 보통체만 있어서, 굵은 Calibri 제목(스타일 갤러리 포함)이 sdkjs 글자 모양 잡기(textshaper.js 가 글꼴 파일 안 이름 'Carlito' + 굵게로 다시 찾음)에서 안 불러온 Carlito Bold 로 그려져 깨져 보임 |
+| `scripts/patch-pdf-korean.py`, `cs/build/build.sh` | AllFonts 글꼴 선택표에서 나눔고딕·나눔명조에 HYGoThic-Medium·HYSMyeongJo-Medium·굴림·바탕 등 다른 이름 추가, drawingfile.wasm 내장 Adobe-Korea1 표의 CID 8094 를 0 → 0x20 | 글꼴을 넣지 않은 한글 PDF(공공요금 고지서): 한글 없는 Open Sans Light 로 대체돼 굵게(Tr 2) 줄 한글이 사라지고, 공백이 'ᾞ'(U+1F9E)로 그려짐 |
+| `web/app.js` | BUILD_VERSION 10.0.0-cs5-pdfko | 캐시 갱신 |

@@ -376,7 +376,10 @@
         var isEmbed = false;
         try { isEmbed = new URLSearchParams(rootObj.location.search).get('embed') === 'cs'; } catch (e) {}
         var tools = createTools(pageDeps(rootObj, isEmbed));
-        var parent = isEmbed ? embedParentOrigin(rootObj) : null;
+        // exposedTo 는 iframe 안일 때만 (새 탭으로 열려 opener 가 있으면 최상위 페이지라 그대로 노출)
+        var framed = false;
+        try { framed = rootObj.parent && rootObj.parent !== rootObj; } catch (e) { framed = true; }
+        var parent = isEmbed && framed ? embedParentOrigin(rootObj) : null;
         return registerAll(mc, tools, parent ? { exposedTo: [parent] } : undefined);
     }
 

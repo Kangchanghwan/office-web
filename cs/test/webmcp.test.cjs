@@ -134,6 +134,7 @@ test('init: 한꺼번에 등록하고, embed 면 부모 출처만 exposedTo 로 
     document: { modelContext: mc, querySelector: () => null, referrer: 'https://clipboardapp.org/ko/edit' },
     location: { search: '?embed=cs&theme=dark', origin: 'https://office.clipboardapp.org', ancestorOrigins: ['https://clipboardapp.org'] },
     CbEmbedCore: core,
+    parent: {}, // iframe 안
   };
   assert.equal(await W.init(root), 6);
   assert.equal(reg.length, 6);
@@ -147,6 +148,20 @@ test('init: 한꺼번에 등록하고, embed 면 부모 출처만 exposedTo 로 
   const root3 = { ...root, document: { modelContext: { registerTool: async (t, o) => { reg3.push(o); } }, referrer: 'https://evil.example/' }, location: { ...root.location, ancestorOrigins: ['https://evil.example'] } };
   await W.init(root3);
   assert.ok(reg3.every((o) => o === undefined));
+});
+test('init: 새 탭(최상위, opener 있음)이면 저장 도구까지 6개, exposedTo 없이 등록한다', async () => {
+  const reg = [];
+  const core = require('../../web/cs-embed-core.js');
+  const root = {
+    document: { modelContext: { registerTool: async (t, o) => { reg.push([t.name, o]); } }, querySelector: () => null, referrer: 'https://www.clipboardapp.org/' },
+    location: { search: '?embed=cs&theme=light', origin: 'https://office.clipboardapp.org', ancestorOrigins: [] },
+    CbEmbedCore: core,
+    opener: {},
+  };
+  root.parent = root;
+  assert.equal(await W.init(root), 6);
+  assert.ok(reg.some(([n]) => n === 'save_to_clipboard_share'));
+  assert.ok(reg.every(([, o]) => o === undefined));
 });
 test('init: registerTool 이 거부해도 던지지 않는다', async () => {
   const root = { document: { modelContext: { registerTool: async () => { throw new Error('NotAllowedError'); } } }, location: { search: '' } };

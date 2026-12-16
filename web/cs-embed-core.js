@@ -24,6 +24,17 @@
         pdf: 'application/pdf'
     };
 
+    // [cs] 새 탭 편집에서 원래 Clipboard Share 탭과 끊겼을 때 문구 (ko 아니면 en)
+    var NOTICE_TEXT = {
+        ko: { closed: 'Clipboard Share 탭이 닫혀 저장할 수 없어요. 내려받아 보관해 주세요.',
+              noreply: 'Clipboard Share 탭과 연결이 끊겨(새로고침 등) 저장할 수 없어요. 내려받아 보관해 주세요.',
+              download: '내려받기', close: '닫기' },
+        en: { closed: 'The Clipboard Share tab is closed, so this cannot be saved there. Download it to keep your changes.',
+              noreply: 'Lost the connection to the Clipboard Share tab (it may have been reloaded). Download the file to keep your changes.',
+              download: 'Download', close: 'Close' }
+    };
+    function noticeText(lang) { return String(lang || '').toLowerCase().indexOf('ko') === 0 ? NOTICE_TEXT.ko : NOTICE_TEXT.en; }
+
     function extOf(name) {
         var m = /\.([^./\\]+)$/.exec(String(name || ''));
         return m ? m[1].toLowerCase() : '';
@@ -86,7 +97,8 @@
 
     var api = {
         isAllowedOrigin: isAllowedOrigin, extOf: extOf, isAccepted: isAccepted, ACCEPTS: ACCEPTS,
-        exportExt: exportExt, resolveExport: resolveExport, dispatch: dispatch, MIME: MIME, normalizeEditorLang: normalizeEditorLang
+        exportExt: exportExt, resolveExport: resolveExport, dispatch: dispatch, MIME: MIME, normalizeEditorLang: normalizeEditorLang,
+        noticeText: noticeText
     };
     if (typeof module !== 'undefined' && module.exports) module.exports = api;
     root.CbEmbedCore = api;

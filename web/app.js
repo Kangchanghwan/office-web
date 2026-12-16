@@ -16,7 +16,7 @@
 
     // Bump on every deploy: keys the Cache API entry for x2t.wasm, so users
     // re-download the converter exactly once per release.
-    var BUILD_VERSION = '10.0.0-cs6-phone';
+    var BUILD_VERSION = '10.0.0-cs7-newtab-phone';
     window.__OO_BUILD_VERSION = BUILD_VERSION;
 
     // ---------- Service Worker cache version guard ----------
@@ -869,7 +869,7 @@
     // ---------- save ----------
     var saveInFlight = false;
     function saveDocument() {
-        if (EMBED) { embedEmit({ event: 'saveRequest' }); return true; }   // [cs] no download/persist; parent decides
+        if (EMBED) return embedRequestSave();   // [cs] no download/persist; parent decides (false = Clipboard Share tab is gone)
         if (saveInFlight) return false;
         saveInFlight = true;
         doSave().then(function (ok) { saveInFlight = false; return ok; })
@@ -1010,7 +1010,7 @@
     };
 
     function handleOfflineDownload(msg) {
-        if (EMBED) { embedEmit({ event: 'saveRequest' }); return; }   // [cs] no browser download
+        if (EMBED) { embedRequestSave(); return; }   // [cs] no browser download
         var ext = OFFLINE_FORMAT_EXT[msg.format];
         if (!ext) {
             var nm = OFFLINE_FORMAT_NAMES[msg.format] || ('format #' + msg.format);
@@ -1387,17 +1387,85 @@
         for (var i = 0; i < cands.length; i++) if (CORE.isAllowedOrigin(cands[i], location.origin)) return cands[i];
         return null;
     }
+    // [cs] The host page is the iframe parent, or — when Clipboard Share opened the
+    // editor in a new tab (Chrome only exposes WebMCP to top-level pages) — window.opener.
+    // Origin checks are the same for both: allow-list, bound to the first request's origin, source match.
+    var EMBED_VIA_OPENER = window.parent === window;
+    function embedHost() {
+        if (!EMBED_VIA_OPENER) return window.parent;
+        try { var o = window.opener; if (o && o !== window && !o.closed) return o; } catch (e) {}
+        return null;
+    }
     // Events go only to a verified parent origin. Before the first request only
     // `ready` may use the ancestor/referrer guess or '*' (it carries no secret).
     function embedEmit(msg, transfer) {
-        if (window.parent === window) return;
+        var host = embedHost();
+        if (!host) return false;
         msg.cbEdit = 1;
         var target = embedParentOrigin;
         if (!target) {
-            if (msg.event !== 'ready') return;
+            if (msg.event !== 'ready') return false;
             target = embedInitialTarget() || '*';
         }
-        try { window.parent.postMessage(msg, target, transfer || []); } catch (e) {}
+        try { host.postMessage(msg, target, transfer || []); return true; } catch (e) { return false; }
+    }
+    // Save request. In a new tab the opener can be closed or reloaded: attach an id and,
+    // if no reply (saveRequestResult or any request such as export) arrives in time, show a download notice.
+    var EMBED_ACK_MS = 4000;
+    var embedSaveSeq = 0, embedPendingAck = null, embedAckTimer = null;
+    function embedClearAck() { embedPendingAck = null; clearTimeout(embedAckTimer); embedAckTimer = null; }
+    function embedRequestSave() {
+        if (!EMBED_VIA_OPENER) { embedEmit({ event: 'saveRequest' }); return true; }
+        if (!embedHost()) { embedLost('closed'); return false; }
+        var id = 's' + Date.now().toString(36) + '-' + (++embedSaveSeq);
+        if (!embedEmit({ event: 'saveRequest', id: id })) { embedLost(embedHost() ? 'noreply' : 'closed'); return false; }
+        embedClearAck();
+        embedPendingAck = id;
+        embedAckTimer = setTimeout(function () {
+            if (embedPendingAck !== id) return;
+            embedClearAck();
+            embedLost(embedHost() ? 'noreply' : 'closed');
+        }, EMBED_ACK_MS);
+        return true;
+    }
+    function embedLost(reason) {
+        var tx = CORE.noticeText(PARAMS.lang || navigator.language);
+        embedNotice(reason === 'closed' ? tx.closed : tx.noreply, 'error', tx.download, function () {
+            if (!documentReady || !currentFile) return;
+            embedExport({}).then(function (r) {
+                var base = String(currentFile.name || 'document').replace(/\.[^./\\]+$/, '') || 'document';
+                triggerDownload(new Uint8Array(r.bytes), base + '.' + r.ext);
+            }).catch(function () {});
+        });
+    }
+    function embedNotice(text, level, action, onAction) {
+        var tx = CORE.noticeText(PARAMS.lang || navigator.language);
+        var box = document.getElementById('cs-edit-notice');
+        if (!box) {
+            box = document.createElement('div');
+            box.id = 'cs-edit-notice';
+            box.setAttribute('role', 'status');
+            box.setAttribute('aria-live', 'polite');
+            box.style.cssText = 'position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:2147483647;display:flex;align-items:center;gap:10px;' +
+                'max-width:min(680px,calc(100vw - 24px));padding:8px 10px 8px 14px;border:2px solid #111;background:#fff;color:#111;' +
+                'font:13px/1.4 system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;box-shadow:0 4px 16px rgba(0,0,0,.18)';
+            document.body.appendChild(box);
+        }
+        box.textContent = '';
+        box.setAttribute('data-level', level);
+        box.style.borderColor = level === 'error' ? '#c62828' : '#111';
+        var span = document.createElement('span'); span.textContent = text; box.appendChild(span);
+        function btn(label, fn, primary, role) {
+            var b = document.createElement('button');
+            b.type = 'button'; b.textContent = label; b.setAttribute('data-role', role);
+            b.style.cssText = 'flex:none;height:28px;padding:0 10px;border:2px solid #111;font:inherit;font-weight:700;cursor:pointer;' +
+                (primary ? 'background:#111;color:#fff' : 'background:transparent;color:#111');
+            b.addEventListener('click', fn); box.appendChild(b);
+        }
+        if (action && onAction) btn(action, onAction, true, 'action');
+        btn(tx.close, function () { box.remove(); }, false, 'close');
+        clearTimeout(box._t);
+        if (level !== 'error') box._t = setTimeout(function () { box.remove(); }, 5000);
     }
     function embedFrame() { return document.querySelector('iframe[name="frameEditor"]'); }
     function embedReadChrome() {
@@ -1588,9 +1656,21 @@
     function embedInit() {
         window.addEventListener('message', function (e) {
             var d = e.data;
-            if (!d || d.cbEdit !== 1 || typeof d.method !== 'string') return;
-            if (e.source !== window.parent || !CORE.isAllowedOrigin(e.origin, location.origin)) return;
+            if (!d || d.cbEdit !== 1) return;
+            var host = embedHost();
+            if (!host || e.source !== host) return;
+            // events from the host page: save-request reply, notice (save result). Bound origin only.
+            if (typeof d.event === 'string' && d.method === undefined) {
+                if (!embedParentOrigin || e.origin !== embedParentOrigin) return;
+                if (d.event === 'saveRequestResult') { if (d.id === embedPendingAck) embedClearAck(); }
+                else if (d.event === 'notice' && typeof d.text === 'string') embedNotice(d.text.slice(0, 200), d.level === 'error' ? 'error' : 'info');
+                return;
+            }
+            if (typeof d.method !== 'string') return;
+            if (!CORE.isAllowedOrigin(e.origin, location.origin)) return;
+            if (embedParentOrigin && embedParentOrigin !== e.origin) return;   // bound to the first request's origin
             embedParentOrigin = e.origin;
+            if (embedPendingAck) embedClearAck();
             var p = CORE.dispatch(EMBED_HOST, d);
             if (!p) return;
             p.then(function (resp) {

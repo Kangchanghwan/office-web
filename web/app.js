@@ -16,7 +16,7 @@
 
     // Bump on every deploy: keys the Cache API entry for x2t.wasm, so users
     // re-download the converter exactly once per release.
-    var BUILD_VERSION = '10.0.0-cs6-newtab';
+    var BUILD_VERSION = '10.0.0-cs7-newtab-phone';
     window.__OO_BUILD_VERSION = BUILD_VERSION;
 
     // ---------- Service Worker cache version guard ----------
@@ -721,6 +721,12 @@
         }, 300);
     }
 
+    // [cs] ?device=phone: 휴대폰 텍스트 모드 (web/cs-phone-mode.js). 없으면 설정을 그대로 돌려준다.
+    function csPhoneConfig(cfg, docType) {
+        var P = window.CsPhoneMode;
+        return (P && P.isPhoneMode(window.location.search)) ? P.applyConfig(cfg, docType) : cfg;
+    }
+
     function createEditor(fileExt, title) {
         embedApplyThemeStorage();
         var docType = detectDocumentType(fileExt);
@@ -739,7 +745,7 @@
             // URL and pdfeditor goes straight to startApp.
             document.isForm = false;
         }
-        docEditor = new DocsAPI.DocEditor('editor', {
+        docEditor = new DocsAPI.DocEditor('editor', csPhoneConfig({
             type: 'desktop',
             width: '100%',
             height: '100%',
@@ -775,7 +781,7 @@
                 onRequestClose: function () { window.close(); },
                 onRequestSave: function () { saveDocument(); }
             }
-        });
+        }, docType));
     }
 
     // ---------- open a file ----------

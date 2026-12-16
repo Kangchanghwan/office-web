@@ -149,6 +149,23 @@ python3 "$ROOT/scripts/extract-fonts.py" "$OUT/vendor/fonts" "$WORK/decoded" --d
 
 echo "== 11. 헤더와 빌드 정보"
 cp "$ROOT/cs/build/_headers" "$OUT/_headers"
+# 앞단 스크립트(app.js·store.js·cs-*.js)는 이름에 해시가 없고 운영(Cloudflare)에서 max-age=14400 으로 나간다(_headers 의 no-cache 가 먹지 않음, 2026-12-16 확인).
+# 배포마다 html 의 스크립트 주소에 ?v=<커밋> 을 붙여 브라우저가 옛 판을 쓰지 않게 한다. 손으로 올릴 값이 없다
+ASSET_VER="$(git -C "$ROOT" rev-parse --short=10 HEAD 2>/dev/null || date +%Y%m%d%H%M%S)"
+python3 - "$OUT" "$ASSET_VER" <<'EOF_VER'
+import re, sys, glob, os
+out, ver = sys.argv[1], sys.argv[2]
+pat = re.compile(r'(<script src=")([A-Za-z0-9_-]+\.js)(?:\?v=[^"]*)?(")')
+total = 0
+for p in sorted(glob.glob(os.path.join(out, '*.html'))):
+    s = open(p, encoding='utf-8').read()
+    s2, n = pat.subn(lambda m: f'{m.group(1)}{m.group(2)}?v={ver}{m.group(3)}', s)
+    if n:
+        open(p, 'w', encoding='utf-8').write(s2)
+        total += n
+assert total >= 5, f'버전을 붙인 스크립트가 너무 적습니다: {total}'
+print(f'asset version {ver}: {total} script tags')
+EOF_VER
 python3 - "$OUT/build-identity.json" <<EOF
 import json, os, sys
 json.dump({

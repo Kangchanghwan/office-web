@@ -16,7 +16,7 @@
 
     // Bump on every deploy: keys the Cache API entry for x2t.wasm, so users
     // re-download the converter exactly once per release.
-    var BUILD_VERSION = '10.0.0-cs7-newtab-phone';
+    var BUILD_VERSION = '10.0.0-cs8-newtab-phone';
     window.__OO_BUILD_VERSION = BUILD_VERSION;
 
     // ---------- Service Worker cache version guard ----------
@@ -1383,7 +1383,9 @@
     function embedInitialTarget() {
         var cands = [];
         try { if (location.ancestorOrigins && location.ancestorOrigins[0]) cands.push(location.ancestorOrigins[0]); } catch (e) {}
-        try { if (document.referrer) cands.push(new URL(document.referrer).origin); } catch (e) {}
+        // referrer 가 자기 출처면 건너뛴다: 새 탭에서 새로고침(버전 갱신 reload 포함)하면 referrer 가 자기 주소가 되어
+        // ready 를 opener 가 아닌 자기 출처로 보내 버려 Clipboard Share 가 받지 못했다 (2026-12-16 운영)
+        try { if (document.referrer) { var ro = new URL(document.referrer).origin; if (ro !== location.origin) cands.push(ro); } } catch (e) {}
         for (var i = 0; i < cands.length; i++) if (CORE.isAllowedOrigin(cands[i], location.origin)) return cands[i];
         return null;
     }

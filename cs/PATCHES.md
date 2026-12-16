@@ -32,3 +32,4 @@ vendor(web-apps, sdkjs, fonts)는 저장소에 있는 9.4 판을 쓰지 않고 `
 | `web/app.js` | BUILD_VERSION 10.0.0-cs7-newtab-phone (새 탭 편집 + 휴대폰 텍스트 모드를 함께 배포) | 캐시 갱신 |
 | `web/*.html`, `cs/build/_headers` | 앞단 스크립트(app.js·store.js·cs-*.js) 주소에 `?v=cs7`, 그 파일들은 `Cache-Control: no-cache` | 이름에 해시가 없어 브라우저가 옛 app.js 를 최대 4시간 쥐고 있었다. 새 탭 편집 배포 직후 옛 app.js(cs5)가 떠 Clipboard Share 와 연결되지 않음(2026-12-16 운영 확인) |
 | `web/app.js` | 새 탭 ready 대상: referrer 가 자기 출처면 쓰지 않는다(새로고침 뒤 referrer 가 자기 주소가 됨). BUILD_VERSION 10.0.0-cs8-newtab-phone, html `?v=cs8` | 버전 갱신 reload 뒤 ready 가 opener 에 닿지 않아 "편집기를 열지 못했습니다"(2026-12-16 운영) |
+| `cs/build/build.sh`, `cs/build/_headers` | 배포 때 out/*.html 의 앞단 스크립트 주소(`store.js`·`app.js`·`cs-*.js`)에 `?v=<커밋 해시 10자>` 를 자동으로 붙인다(새 스크립트도 자동). 효과가 없던 no-cache 헤더 규칙은 뺌 | 운영(Cloudflare)은 해시 없는 .js 를 max-age=14400 으로 내보내 브라우저가 옛 app.js 를 썼다. 손으로 ?v 를 올리지 않아도 배포마다 새 주소가 된다 |

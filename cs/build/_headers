@@ -11,3 +11,15 @@
 
 /vendor/*
   Cache-Control: public, max-age=86400
+
+# 편집기 앞단 스크립트는 파일 이름에 해시가 없다. 브라우저가 옛 판을 4시간(Pages 기본) 쥐고 있지 않게 매번 확인한다 (html 의 ?v= 와 함께)
+/app.js
+  Cache-Control: no-cache
+/store.js
+  Cache-Control: no-cache
+/cs-embed-core.js
+  Cache-Control: no-cache
+/cs-webmcp.js
+  Cache-Control: no-cache
+/cs-phone-mode.js
+  Cache-Control: no-cache

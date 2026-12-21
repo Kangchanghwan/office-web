@@ -1593,6 +1593,19 @@
         var frame = embedFrame();
         var w = frame && frame.contentWindow;
         if (!w || typeof w.__ooGetFileData !== 'function') return Promise.reject(new Error('editor not ready'));
+        if (ext === 'pdf' && currentFile && currentFile.ext !== 'pdf') {
+            // [cs] docx/xlsx/pptx -> PDF: "Download As PDF" 와 같은 render bin -> x2tRenderBinToPdf 경로
+            return window.__x2tReadyPromise.then(function (mod) {
+                var ed = (w.Asc && w.Asc.editor) || w.editor;
+                if (!ed || typeof ed.asc_nativeGetPDF !== 'function') throw new Error('editor not ready');
+                var hadNative = !!w.native;
+                if (!hadNative) w.native = { Save_End: function () {}, Save_Begin: function () {} };
+                var renderBin;
+                try { renderBin = ed.asc_nativeGetPDF({}); } finally { if (!hadNative) delete w.native; }
+                if (!renderBin || !renderBin.length) throw new Error('no render data');
+                return Promise.resolve(x2tRenderBinToPdf(mod, new Uint8Array(renderBin.slice()))).then(function (bytes) { return { ext: 'pdf', bytes: bytes }; });
+            });
+        }
         if (ext === 'pdf') {
             var base = w.__ooGetFileData();
             if (!base || !base.length) return Promise.reject(new Error('no document data'));

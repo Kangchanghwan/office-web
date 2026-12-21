@@ -17,7 +17,10 @@ test('형식 규칙', () => {
   for (const [a, b] of [['docx','docx'],['xlsx','xlsx'],['pptx','pptx'],['xls','xls'],['pdf','pdf'],['doc','docx'],['ppt','pptx']])
     assert.equal(C.resolveExport(a).ext, b);
   assert.equal(C.resolveExport('doc', 'docx').ext, 'docx');
-  assert.equal(C.resolveExport('docx', 'pdf').error.code, 'UNSUPPORTED');
+  for (const o of ['docx','doc','xlsx','xls','pptx','ppt']) { assert.equal(C.resolveExport(o, 'pdf').ext, 'pdf'); assert.equal(C.resolveExport(o, 'PDF').mime, 'application/pdf'); }
+  assert.equal(C.resolveExport('pdf', 'pdf').ext, 'pdf');
+  assert.equal(C.resolveExport('docx', 'hwp').error.code, 'UNSUPPORTED');
+  assert.equal(C.resolveExport('pdf', 'docx').error.code, 'UNSUPPORTED');
   assert.equal(C.resolveExport('hwp').error.code, 'UNSUPPORTED');
   assert.equal(C.extOf('A.B.DOCX'), 'docx');
   assert.equal(C.isAccepted('hwp'), false);

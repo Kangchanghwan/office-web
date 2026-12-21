@@ -1344,7 +1344,7 @@
                     onRuntimeInitialized: function () { resolve(window.Module); }
                 };
                 var s = document.createElement('script');
-                s.src = X2T_DIR + 'x2t.js';
+                s.src = X2T_DIR + 'x2t.js?v=' + encodeURIComponent(BUILD_VERSION);   // 버전마다 새로 받게 (x2t.js 는 하루 캐시라 옛 글루가 새 wasm 함수를 못 찾음)
                 s.onerror = function () { reject(new Error('Failed to load x2t.js')); };
                 document.head.appendChild(s);
             }).catch(function (e) {

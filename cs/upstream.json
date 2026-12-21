@@ -13,7 +13,7 @@
   },
   "x2t": {
     "url": "https://github.com/Kangchanghwan/onlyoffice-x2t-wasm/releases/download/cs-x2t-10.0.0-ed63e94-renderpdf1/x2t.zip",
-    "sha256": "74261bc9db50a62d2246c7941399eff6df7eee4e3d89f5d1405238178c4e012d",
+    "sha256": "bcdeb5768bd92f3814ab9aa7f566a8707f84c434138c3d1cdd47e5b405c59504",
     "core_commit": "ed63e94de814ff1d4ea28cddfaba6939bc9df9ed"
   },
   "fonts": {

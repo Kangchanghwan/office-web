@@ -52,6 +52,8 @@
         if (!ext) return { error: { code: 'UNSUPPORTED', message: 'unsupported source ext: ' + openExt } };
         if (format !== undefined && format !== null && format !== '') {
             var f = String(format).toLowerCase();
+            // 열린 문서가 pdf 가 아닌 오피스 형식이면 PDF 로 내보낼 수 있다 (Download As PDF 와 같은 경로).
+            if (f === 'pdf' && ext !== 'pdf') return { ext: 'pdf', mime: MIME.pdf };
             if (f !== ext && f !== String(openExt).toLowerCase()) {
                 return { error: { code: 'UNSUPPORTED', message: 'format not supported: ' + format } };
             }

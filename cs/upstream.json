@@ -12,8 +12,8 @@
     "forms_tag": "v10.0.0.176"
   },
   "x2t": {
-    "url": "https://github.com/Kangchanghwan/onlyoffice-x2t-wasm/releases/download/cs-x2t-10.0.0-ed63e94/x2t.zip",
-    "sha256": "b6cd1ca6401f3ec57b62a24663739314d70a0863a15c7855d432c5aa1b33d972",
+    "url": "https://github.com/Kangchanghwan/onlyoffice-x2t-wasm/releases/download/cs-x2t-10.0.0-ed63e94-renderpdf1/x2t.zip",
+    "sha256": "885df471a76cba32ffbf5008ddd7f2f8f946b5038a2cb00b476e4593098ff619",
     "core_commit": "ed63e94de814ff1d4ea28cddfaba6939bc9df9ed"
   },
   "fonts": {

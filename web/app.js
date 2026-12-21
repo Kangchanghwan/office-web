@@ -16,7 +16,7 @@
 
     // Bump on every deploy: keys the Cache API entry for x2t.wasm, so users
     // re-download the converter exactly once per release.
-    var BUILD_VERSION = '10.0.0-cs9-pdf-export';
+    var BUILD_VERSION = '10.0.0-cs10-cachekey';
     window.__OO_BUILD_VERSION = BUILD_VERSION;
 
     // ---------- Service Worker cache version guard ----------
@@ -511,6 +511,7 @@
     }
 
     function x2tRenderBinToPdf(mod, renderBin) {
+        if (typeof mod._x2t_render_bin_to_pdf_file !== 'function') throw new Error('x2t.wasm has no x2t_render_bin_to_pdf_file (stale converter cache)');
         var FS = mod.FS;
         try { FS.mkdir('/working'); } catch (e) {}
         try { FS.mkdir('/working/fonts'); } catch (e) {}
@@ -1303,7 +1304,8 @@
     // downloads the new wasm exactly once and old entries are dropped.
     function fetchWasmWithProgress() {
         var url = X2T_DIR + 'x2t.wasm.gz';
-        var cacheKey = X2T_DIR + 'x2t.wasm#v' + BUILD_VERSION;
+        // [cs] '#' 뒤 조각은 Cache API 가 일치를 볼 때 버려져서 '#v버전' 키는 버전이 바뀌어도 옛 wasm 에 그대로 맞았다 (cs5 에서 받은 wasm 이 계속 쓰임). 쿼리 문자열로 구분한다.
+        var cacheKey = X2T_DIR + 'x2t.wasm?v=' + encodeURIComponent(BUILD_VERSION);
         var cachePromise = (window.caches && caches.open)
             ? caches.open('oo-x2t-v1').catch(function () { return null; })
             : Promise.resolve(null);

@@ -112,12 +112,8 @@ for (const c of CASES) {
     if (!c.check(bytes)) throw new Error('서명 불일치 ' + bytes.slice(0, 8).toString('hex'));
     if (c.ext !== 'pdf') {
       const xp = await call('export', { format: 'pdf' });
-      // 고정된 x2t 에 x2t_render_bin_to_pdf_file 이 없으면(ccall 'func is not a function') 실패로 세지 않고 표시만 한다.
-      if (!xp.ok && /func is not a function/.test(String(xp.error && xp.error.message))) {
-        dirtyNote += ' pdf:건너뜀(x2t 에 x2t_render_bin_to_pdf_file 없음)';
-        xp.ok = null;
-      } else if (!xp.ok) throw new Error('export pdf: ' + JSON.stringify(xp.error));
-      else {
+      if (!xp.ok) throw new Error('export pdf: ' + JSON.stringify(xp.error));
+      {
       const pb = Buffer.from(xp.result.bytes);
       if (xp.result.ext !== 'pdf' || !isPdf(pb)) throw new Error('pdf 서명 불일치 ext=' + xp.result.ext + ' ' + pb.slice(0, 8).toString('hex'));
       dirtyNote += ' pdf:' + pb.length + 'B';

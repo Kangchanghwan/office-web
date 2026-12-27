@@ -815,13 +815,17 @@
             return;
         }
 
-        window.__x2tReadyPromise.then(function (mod) {
+        // [cs] x2t 가 빈 칸에 앞 칸 글자를 복사하는 것을 막는다 (cs-xlsx-fix.js)
+        var inputPromise = window.csXlsxFix && (ext === 'xlsx' || ext === 'xlsm')
+            ? window.csXlsxFix.fixXlsx(file.data) : Promise.resolve(file.data);
+        Promise.all([window.__x2tReadyPromise, inputPromise]).then(function (ready) {
+            var mod = ready[0], input = ready[1];
             setStatus(t('Converting document …'));
             // [cs] x2t 10.0 fails doc/ppt/xls -> bin directly (ret=88) for some
             // legacy files while legacy -> OOXML works; retry through OOXML.
             var bin;
             try {
-                bin = x2tConvert(mod, file.data, ext, 'bin', 'open');
+                bin = x2tConvert(mod, input, ext, 'bin', 'open');
             } catch (e) {
                 var via = { doc: 'docx', dot: 'docx', ppt: 'pptx', pps: 'pptx', xls: 'xlsx', xlt: 'xlsx' }[ext];
                 if (!via) throw e;

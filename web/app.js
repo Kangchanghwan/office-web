@@ -1595,6 +1595,41 @@
             });
         });
     }
+    // [cs] 편집기를 처음 쓰는 브라우저에서는 문서가 열렸다고 알린 뒤에도 글꼴과 시트 화면을 더 받는다.
+    // 글꼴을 받는 중에 PDF 를 만들면 편집기가 빈 글꼴을 기억해 그 뒤로도 계속 null 오류가 난다(m_pFaceInfo).
+    // 그래서 먼저 글꼴이 다 올 때까지 기다리고, 그래도 안 되면(시트 화면 준비 전 setPrintOptionsJson) 다시 해 본다.
+    var EMBED_PDF_WAIT_MS = 30000;
+    function embedFontsLoading(w) {
+        try { return CORE.fontsLoading(w.AscFonts.g_font_files); } catch (e) { return false; }
+    }
+    function embedRenderPdf(w) {
+        var file = currentFile;
+        var until = Date.now() + EMBED_PDF_WAIT_MS;
+        function attempt() {
+            var ed = (w.Asc && w.Asc.editor) || w.editor;
+            if (!ed || typeof ed.asc_nativeGetPDF !== 'function') throw new Error('editor not ready');
+            var hadNative = !!w.native;
+            if (!hadNative) w.native = { Save_End: function () {}, Save_Begin: function () {} };
+            var bin;
+            try { bin = ed.asc_nativeGetPDF({}); } finally { if (!hadNative) delete w.native; }
+            if (!bin || !bin.length) throw new Error('no render data');
+            return new Uint8Array(bin.slice());
+        }
+        return new Promise(function (resolve, reject) {
+            var idle = 0; // 글꼴을 받지 않는 상태가 이어진 횟수
+            (function next() {
+                if (currentFile !== file) { reject(new Error('document changed')); return; }
+                idle = embedFontsLoading(w) ? 0 : idle + 1;
+                if (idle < 3 && Date.now() < until) { setTimeout(next, 100); return; }
+                var bin;
+                try { bin = attempt(); } catch (e) {
+                    if (Date.now() >= until) reject(e); else setTimeout(next, 500);
+                    return;
+                }
+                resolve(bin);
+            })();
+        });
+    }
     function embedProduceBytes(ext) {
         var frame = embedFrame();
         var w = frame && frame.contentWindow;
@@ -1602,14 +1637,7 @@
         if (ext === 'pdf' && currentFile && currentFile.ext !== 'pdf') {
             // [cs] docx/xlsx/pptx -> PDF: "Download As PDF" 와 같은 render bin -> x2tRenderBinToPdf 경로
             return window.__x2tReadyPromise.then(function (mod) {
-                var ed = (w.Asc && w.Asc.editor) || w.editor;
-                if (!ed || typeof ed.asc_nativeGetPDF !== 'function') throw new Error('editor not ready');
-                var hadNative = !!w.native;
-                if (!hadNative) w.native = { Save_End: function () {}, Save_Begin: function () {} };
-                var renderBin;
-                try { renderBin = ed.asc_nativeGetPDF({}); } finally { if (!hadNative) delete w.native; }
-                if (!renderBin || !renderBin.length) throw new Error('no render data');
-                return Promise.resolve(x2tRenderBinToPdf(mod, new Uint8Array(renderBin.slice()))).then(function (bytes) { return { ext: 'pdf', bytes: bytes }; });
+                return embedRenderPdf(w).then(function (bin) { return x2tRenderBinToPdf(mod, bin); }).then(function (bytes) { return { ext: 'pdf', bytes: bytes }; });
             });
         }
         if (ext === 'pdf') {

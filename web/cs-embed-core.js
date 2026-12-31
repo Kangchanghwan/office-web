@@ -97,10 +97,15 @@
         return Array.isArray(locales) && locales.indexOf(out) >= 0 ? out : null;
     }
 
+    // [cs] 편집기 글꼴 파일 목록에 받는 중인 것이 있는지 (sdkjs Status: -1 안 씀, 0 받음, 1 실패, 2 받는 중)
+    function fontsLoading(files) {
+        return Array.isArray(files) && files.some(function (f) { return !!f && f.Status === 2; });
+    }
+
     var api = {
         isAllowedOrigin: isAllowedOrigin, extOf: extOf, isAccepted: isAccepted, ACCEPTS: ACCEPTS,
         exportExt: exportExt, resolveExport: resolveExport, dispatch: dispatch, MIME: MIME, normalizeEditorLang: normalizeEditorLang,
-        noticeText: noticeText
+        noticeText: noticeText, fontsLoading: fontsLoading
     };
     if (typeof module !== 'undefined' && module.exports) module.exports = api;
     root.CbEmbedCore = api;

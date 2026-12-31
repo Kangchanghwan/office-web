@@ -53,3 +53,10 @@ test('?lang= 정리', () => {
     assert.equal(n(bad), null, String(bad));
   assert.equal(C.normalizeEditorLang('ko', undefined), null);
 });
+
+test('글꼴을 받는 중인지: 받는 중(2)만 기다리고 실패(1)·안 씀(-1)은 기다리지 않는다', () => {
+  assert.equal(C.fontsLoading([{ Status: 0 }, { Status: 2 }]), true);
+  assert.equal(C.fontsLoading([{ Status: 0 }, { Status: -1 }, { Status: 1 }]), false);
+  assert.equal(C.fontsLoading([]), false);
+  assert.equal(C.fontsLoading(undefined), false);
+});
